@@ -55,6 +55,26 @@ configure_addon_options() {
   echo "${enabled_options[@]:-}"
 }
 
+suggest_options() {
+  local known lib matches
+
+  known="$(./configure --help | sed -nE 's/^ *--(enable|disable)-([a-z0-9_-]+).*/\2/p')"
+
+  for lib in ${ASDF_FFMPEG_ENABLE:-}; do
+    # Skip options that take a value, such as decoder=h264
+    if [[ "$lib" == *=* ]] || grep -qxF -e "$lib" <<<"$known"; then
+      continue
+    fi
+
+    matches="$(grep -E -e "^lib.*${lib}\$" <<<"$known" | xargs echo || true)"
+    if [[ -n "$matches" ]]; then
+      echo "* '$lib' is not listed in ffmpeg's configure options. Did you mean: $matches?"
+    else
+      echo "* '$lib' is not listed in ffmpeg's configure options."
+    fi
+  done
+}
+
 install_version() {
   local install_type="$1"
   local version="$2"
@@ -75,7 +95,10 @@ install_version() {
       echo "* Configuring ffmpeg with default options"
     fi
 
-    ./configure --prefix="${install_path%/bin}" ${enabled_options} ${ASDF_FFMPEG_OPTIONS_EXTRA:-} || exit 1
+    ./configure --prefix="${install_path%/bin}" ${enabled_options} ${ASDF_FFMPEG_OPTIONS_EXTRA:-} || {
+      suggest_options
+      exit 1
+    }
 
     for tool in ${ASDF_FFMPEG_ENABLE_TOOLS:-}; do
       make -n "tools/${tool}" >/dev/null || fail "Cannot build tool '${tool}'. Check ASDF_FFMPEG_ENABLE_TOOLS."

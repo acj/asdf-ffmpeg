@@ -72,6 +72,11 @@ install_version() {
     fi
 
     ./configure --prefix="${install_path%/bin}" ${enabled_options} ${ASDF_FFMPEG_OPTIONS_EXTRA:-} || exit 1
+
+    for tool in ${ASDF_FFMPEG_ENABLE_TOOLS:-}; do
+      make -n "tools/${tool}" >/dev/null || fail "Cannot build tool '${tool}'. Check ASDF_FFMPEG_ENABLE_TOOLS."
+    done
+
     MAKEFLAGS="-j$ASDF_CONCURRENCY" make install || exit 1
 
     local tool_cmd

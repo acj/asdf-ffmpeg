@@ -6,6 +6,8 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "23 13 * * 1" # Mondays at 13:23 UTC
 
 jobs:
   plugin_test:
@@ -15,7 +17,7 @@ jobs:
       matrix:
         os:
           - ubuntu-24.04
-          - macos-14
+          - macos-26
     runs-on: ${{ matrix.os }}
     steps:
       - name: Install dependencies
@@ -26,9 +28,17 @@ jobs:
         if: startsWith(matrix.os, 'macos-')
         run: |
           brew install nasm
-      - name: asdf_plugin_test
-        uses: asdf-vm/actions/plugin-test@dd88cacda735aadf625b889cbed3cd5923437af7 # 2022-12-13
+      - name: Checkout code
+        uses: actions/checkout@v6
+      - name: Install asdf
+        uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+      - name: Add plugin
+        run: asdf plugin add ffmpeg "$GITHUB_WORKSPACE"
+      - name: Install latest ffmpeg
         env:
           ASDF_CONCURRENCY: 4
-        with:
-          command: ffmpeg -version
+        run: asdf install ffmpeg latest
+      - name: Run ffmpeg
+        run: |
+          asdf set ffmpeg latest
+          ffmpeg -version

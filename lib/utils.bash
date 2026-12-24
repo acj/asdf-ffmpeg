@@ -25,18 +25,22 @@ list_all_versions() {
 
 download_release() {
   local version filename url
+  local resume_opts=(-C -)
   version="$1"
   filename="$2"
   ext=".tar.gz"
 
   if [ "$version" = "snapshot" ]; then
     ext=".tar.bz2"
+    # The snapshot changes over time, so resuming could join two different archives
+    resume_opts=()
+    rm -f "$filename"
   fi
 
   url="$RELEASE_URL/ffmpeg-${version}${ext}"
 
   echo "* Downloading $TOOL_NAME release $version..."
-  curl "${curl_opts[@]}" -o "$filename" -C - "$url" || fail "Could not download $url"
+  curl "${curl_opts[@]}" -o "$filename" ${resume_opts[@]+"${resume_opts[@]}"} "$url" || fail "Could not download $url"
 }
 
 configure_addon_options() {

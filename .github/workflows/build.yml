@@ -29,9 +29,9 @@ jobs:
         run: |
           brew install nasm
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v6.1.0
       - name: Install asdf
-        uses: asdf-vm/actions/setup@b7bcd026f18772e44fe1026d729e1611cc435d47 # v4.0.1
+        uses: asdf-vm/actions/setup@v4.0.1
       # `asdf plugin test` in current asdf ignores its test command,
       # so install the plugin from the checkout and run ffmpeg directly.
       - name: Add plugin

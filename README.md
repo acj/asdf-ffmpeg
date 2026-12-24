@@ -19,8 +19,9 @@ Depending on the install options you choose, FFmpeg may require more libraries t
 ## macOS with Homebrew
 
 ```sh
-brew install automake fdk-aac git lame libass libtool libvorbis libvpx \
-  opus sdl2 shtool texi2html theora wget x264 x265 xvid nasm zimg
+brew install aom automake fdk-aac fontconfig freetype frei0r git lame \
+  libass libtool libvorbis libvpx nasm opus pkgconf rtmpdump sdl2 shtool \
+  snappy texi2html theora wget x264 x265 xvid xz zimg
 ```
 
 You might also need to set `CFLAGS` and `LDFLAGS` so that the compiler/linker toolchain can find headers and libraries from your Homebrew packages:
@@ -34,10 +35,12 @@ export LDFLAGS="$LDFLAGS -L$(brew --prefix)/lib"
 
 ```sh
 sudo apt-get update -qq && sudo apt-get -y install \
-  autoconf automake build-essential cmake git-core libass-dev \
-  libfreetype6-dev libgnutls28-dev libmp3lame-dev libsdl2-dev libtool \
-  libva-dev libvdpau-dev libvorbis-dev libxcb1-dev libxcb-shm0-dev \
-  libxcb-xfixes0-dev meson ninja-build pkg-config texinfo wget yasm \
+  autoconf automake build-essential cmake frei0r-plugins-dev git-core \
+  libaom-dev libass-dev libfontconfig-dev libfreetype6-dev libgnutls28-dev \
+  liblzma-dev libmp3lame-dev libopus-dev librtmp-dev libsdl2-dev \
+  libsnappy-dev libtheora-dev libtool libva-dev libvdpau-dev libvorbis-dev \
+  libvpx-dev libx264-dev libx265-dev libxcb1-dev libxcb-shm0-dev \
+  libxcb-xfixes0-dev meson nasm ninja-build pkg-config texinfo wget \
   zlib1g-dev
 ```
 
@@ -55,8 +58,10 @@ Second, choose which options you want to enable. Here is a reasonable starting p
 
 ```sh
 # Tip: put this in your ~/.bashrc or ~/.zshrc so that it's available for future installs
-export ASDF_FFMPEG_ENABLE="libaom fontconfig freetype frei0r lame libass libvorbis libvpx opus rtmpdump sdl2 snappy theora x264 x265 xz"
+export ASDF_FFMPEG_ENABLE="gpl frei0r libaom libass libfontconfig libfreetype libmp3lame libopus librtmp libsnappy libtheora libvorbis libvpx libx264 libx265 lzma sdl2"
 ```
+
+The `gpl` option is required by `frei0r`, `libx264` and `libx265`. It means that the resulting build is covered by the GPL rather than the LGPL.
 
 Then, select a version of ffmpeg and install it:
 
@@ -89,7 +94,7 @@ You can configure FFmpeg to support more features and media formats by enabling 
 This plugin looks for an environment variable named `ASDF_FFMPEG_ENABLE` to determine which options to enable. The value of the variable should be a space-separated list of options. For example, to enable the `libx264` and `libvpx` options, you would set the environment variable like this:
 
 ```sh
-export ASDF_FFMPEG_ENABLE="libx264 libvpx"
+export ASDF_FFMPEG_ENABLE="gpl libx264 libvpx"
 ```
 
 It can also be done inline during the install:

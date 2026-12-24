@@ -62,7 +62,7 @@ Then, select a version of ffmpeg and install it:
 
 ```shell
 # Show all installable versions
-asdf list-all ffmpeg
+asdf list all ffmpeg
 
 # Install specific version
 asdf install ffmpeg latest
@@ -71,7 +71,8 @@ asdf install ffmpeg latest
 asdf install ffmpeg snapshot
 
 # Set a version globally (on your ~/.tool-versions file)
-asdf global ffmpeg latest
+# With asdf 0.15 and older, use `asdf global ffmpeg latest` instead
+asdf set -u ffmpeg latest
 
 # Now ffmpeg commands are available
 ffmpeg -version
